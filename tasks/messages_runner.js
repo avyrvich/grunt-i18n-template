@@ -77,16 +77,14 @@ exports.run = function(grunt, options, files) {
 	function readKeysFromTemplateFile(filepath, keys, refs) {
 		var template = grunt.file.read(filepath);
 
-		var templkeys = template.match(/\[\[.+?\]\]/ig);
-
-		if (templkeys) {
-			templkeys.forEach(function(item) {
-				item = item.substring(2, item.length-2);
-				if (keys.indexOf(item) === -1) {
-					keys.push(item);
-					refs[item] = filepath.match(/.*[\/\\](.*?)$/).pop();
-				}
-			});
+		var match;
+		commons.KEY_REGEX.lastIndex = 0;
+		while ((match = commons.KEY_REGEX.exec(template)) !== null) {
+			var item = commons.parseKey(match[1], match[2]).key;
+			if (keys.indexOf(item) === -1) {
+				keys.push(item);
+				refs[item] = filepath.match(/.*[\/\\](.*?)$/).pop();
+			}
 		}
 	}
 

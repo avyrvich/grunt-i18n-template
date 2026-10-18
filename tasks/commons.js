@@ -74,3 +74,45 @@ exports.messagesFilename = function(options, locale) {
 exports.replaceAll = function(data, token, newtoken) {
 	return data.toString().split(token).join(newtoken);
 };
+
+/**
+ * Matches a translation key in a template. Supports optional parameters:
+ *   [[Force password change after {0} days||<a>90</a>]]
+ * Everything after the first '||' is a list of '||'-separated parameters
+ * substituted into {0}, {1}... of the translated message. Parameters may span
+ * multiple lines, the key itself may not.
+ */
+exports.KEY_REGEX = /\[\[(.+?)(\|\|[\s\S]*?)?\]\]/g;
+
+/**
+ * Parse a match of KEY_REGEX into the message key and its parameters
+ * @param  {string} key    The key part (1st group)
+ * @param  {string} params The parameters part (2nd group), may be empty
+ * @return {object}        {key, params}
+ */
+exports.parseKey = function(key, params) {
+	if (!params) {
+		return {key: key, params: []};
+	}
+	return {
+		key: key.trim(),
+		params: params.split('||').slice(1).map(function(p) {
+			return p.trim();
+		})
+	};
+};
+
+/**
+ * Replace {0}, {1}... placeholders in the message with the given parameters
+ * @param  {string} msg    The translated message
+ * @param  {array}  params List of parameters
+ * @return {string}
+ */
+exports.applyParams = function(msg, params) {
+	if (!params.length) {
+		return msg;
+	}
+	return msg.replace(/\{(\d+)\}/g, function(placeholder, index) {
+		return index < params.length ? params[index] : placeholder;
+	});
+};

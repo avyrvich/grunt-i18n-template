@@ -119,22 +119,18 @@ exports.run = function(grunt, options, files) {
 
 		// read template file
 		var template = grunt.file.read(filepath);
-		// read keys from template
-		var keys = template.match(/\[\[.+?\]\]/ig);
-
-		if (keys) {
-			keys.forEach(function(key) {
-				key = key.substring(2, key.length-2);
-				var msg;
-				if (msgs)  {
-					msg = msgs[key];
-				}
-				if ((msg === undefined) || (msg === '')) {
-					msg = key;
-				}
-				template = template.split('[[' + key + ']]').join(msg);
-			});
-		}
+		// replace keys (with optional parameters) by the translated messages
+		template = template.replace(commons.KEY_REGEX, function(match, rawkey, rawparams) {
+			var parsed = commons.parseKey(rawkey, rawparams);
+			var msg;
+			if (msgs)  {
+				msg = msgs[parsed.key];
+			}
+			if ((msg === undefined) || (msg === '')) {
+				msg = parsed.key;
+			}
+			return commons.applyParams(msg, parsed.params);
+		});
 
 		grunt.log.writeln('Generating ' + destfile);
 		grunt.file.mkdir(path.dirname(destfile));

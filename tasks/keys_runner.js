@@ -84,16 +84,15 @@ exports.run = function(grunt, options, files, done) {
 	function updateTemplateFile(filepath, diffs) {
 		var template = grunt.file.read(filepath);
 		var changed = false;
-		for (var key in diffs) {
-			var actualkey = '[[' + key + ']]';
-			// check if the key is in the template
-			if (template.indexOf(actualkey) >= 0) {
-				// update the key in the template
-				var newkey = '[[' + diffs[key] + ']]';
-				template = commons.replaceAll(template, actualkey, newkey);
-				changed = true;
+		template = template.replace(commons.KEY_REGEX, function(match, rawkey, rawparams) {
+			var key = commons.parseKey(rawkey, rawparams).key;
+			if (!diffs.hasOwnProperty(key)) {
+				return match;
 			}
-		}
+			// update the key in the template, keeping its parameters
+			changed = true;
+			return '[[' + diffs[key] + (rawparams || '') + ']]';
+		});
 
 		// any key was changed ?
 		if (changed) {
