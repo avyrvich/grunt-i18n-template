@@ -256,6 +256,58 @@ The `i18n_template:dev` must run every time you change a template file (using `g
 
 The `i18n_template:build` must run when you want to generate all files for each language your application supports.
 
+## Using with webpack
+
+The same functionality is available for webpack, split into two parts:
+
+- **`I18nTemplatePlugin`** runs the *key runner* and *messages runner* before every build: it updates `keys.xlsx`, `messages_<locale>.xlsx`, `empty_messages.log` and the optional JSON files. In watch mode it runs again only when a template changes.
+- **`loader`** does the *template runner* work in memory. It replaces `[[keys]]` (including `[[Text {0}||param]]` parameters) with the messages of `options.locale`. When the xlsx file changes, the templates are rebuilt.
+
+Webpack builds one bundle per locale, so use one config per locale (a multi-compiler). Add the plugin to **one** config only, so the xlsx files are not written several times at once:
+
+```js
+const { I18nTemplatePlugin, loader } = require('grunt-i18n-template/webpack');
+
+const locales = ['en', 'de', 'fr', 'es', 'ru'];
+const i18n = { messagesPath: 'lang/', defaultLocale: 'en', locales };
+
+module.exports = locales.map((locale, i) => ({
+  name: locale,
+  entry: './source/js/templates.js',
+  output: { filename: `templates.${locale}.js` },
+  module: {
+    rules: [{
+      test: /\.hbs$/,
+      use: [
+        'handlebars-loader',                         // or any loader that compiles the template...
+        { loader, options: { ...i18n, locale } },    // ...after it has been translated
+      ],
+    }],
+  },
+  plugins: i === 0
+    ? [new I18nTemplatePlugin({ ...i18n, templates: 'source/templates', test: /\.hbs$/ })]
+    : [],
+}));
+```
+
+Plugin options are the same as the grunt task options, plus:
+
+| Option | Description |
+|---|---|
+| `templates` | (required) Folder scanned for templates, relative to the webpack `context` |
+| `test` | RegExp that selects the template files in that folder |
+| `runOnWatch` | Default `true`. In watch mode, re-run the runners when a template changes |
+| `skipTemplateRunner` | Default `true` (the loader does the translation). Set it to `false`, together with `dest`, to also write the translated files to disk like the grunt task |
+
+Loader options: `locale`, `messagesPath`, `defaultLocale`, `messagesFilePrefix`.
+
+Without webpack or grunt, the runners can be called directly:
+
+```js
+const i18n = require('grunt-i18n-template/lib');
+i18n.run(options, [{ src: i18n.listFiles('source/templates', /\.hbs$/), dest: 'dist/templates/' }]);
+```
+
 ## Advanced tips
 ### Messages not translated yet
 Whenever we include a new message in a template file, it'll be necessary to translate it to all languages we support. In order to help you on that, the task will create a file called `empty_messages.log`, with the list of messages not yet translated to one of the supported languages.

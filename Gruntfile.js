@@ -16,6 +16,9 @@ module.exports = function(grunt) {
 			all: [
 				'Gruntfile.js',
 				'tasks/*.js',
+				'lib/*.js',
+				'webpack/*.js',
+				'webpack.js',
 				'<%= nodeunit.tests %>'
 			],
 			options: {

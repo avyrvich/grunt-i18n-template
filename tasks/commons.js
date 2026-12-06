@@ -116,3 +116,24 @@ exports.applyParams = function(msg, params) {
 		return index < params.length ? params[index] : placeholder;
 	});
 };
+
+/**
+ * Replace all [[keys]] in a template by their translated messages.
+ * Falls back to the key itself when there is no (or an empty) translation.
+ * @param  {string} template Template content
+ * @param  {object} msgs     Messages of the target locale (may be undefined)
+ * @return {string}
+ */
+exports.translate = function(template, msgs) {
+	return template.replace(exports.KEY_REGEX, function(match, rawkey, rawparams) {
+		var parsed = exports.parseKey(rawkey, rawparams);
+		var msg;
+		if (msgs) {
+			msg = msgs[parsed.key];
+		}
+		if ((msg === undefined) || (msg === '')) {
+			msg = parsed.key;
+		}
+		return exports.applyParams(msg, parsed.params);
+	});
+};

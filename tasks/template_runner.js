@@ -120,17 +120,7 @@ exports.run = function(grunt, options, files) {
 		// read template file
 		var template = grunt.file.read(filepath);
 		// replace keys (with optional parameters) by the translated messages
-		template = template.replace(commons.KEY_REGEX, function(match, rawkey, rawparams) {
-			var parsed = commons.parseKey(rawkey, rawparams);
-			var msg;
-			if (msgs)  {
-				msg = msgs[parsed.key];
-			}
-			if ((msg === undefined) || (msg === '')) {
-				msg = parsed.key;
-			}
-			return commons.applyParams(msg, parsed.params);
-		});
+		template = commons.translate(template, msgs);
 
 		grunt.log.writeln('Generating ' + destfile);
 		grunt.file.mkdir(path.dirname(destfile));
