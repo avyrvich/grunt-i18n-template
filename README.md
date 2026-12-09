@@ -359,6 +359,10 @@ Just want to express my gratitude to the authors and contributors of the String.
 
 ## Release History
 
+####version 0.4.0
+* [Feature] webpack support: `I18nTemplatePlugin` and `loader` (`require('grunt-i18n-template/webpack')`);
+* [Feature] Grunt independent API in `lib/`;
+
 ####version 0.1.7
 * [Feature] New option 'removeEmptyKeys' - Remove keys in CSV file that are empty and not found in the templates;
 
